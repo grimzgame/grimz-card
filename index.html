@@ -40,7 +40,12 @@
   --secret-bg:#3d0f14;
   --secret-fg:#ff6b6b;
 }
-html,body{margin:0;padding:0}
+html,body{margin:0;padding:0;width:100%;max-width:100%}
+/* 문서 전체 가로 스크롤 원천 차단.
+   홈 무대의 빛줄기·에너지 링처럼 화면 폭보다 넓은 이펙트가 있어도 페이지가 좌우로 밀리지 않습니다.
+   overflow-x:clip 은 hidden과 달리 스크롤 컨테이너를 만들지 않아 sticky 상단바와 세로 스크롤을
+   건드리지 않습니다. (clip 미지원 브라우저는 앞의 hidden이 대신합니다) */
+html{overflow-x:hidden;overflow-x:clip;overscroll-behavior-x:none}
 body{
   background:
     radial-gradient(1200px 600px at 50% -10%, rgba(226,197,75,.10), transparent 60%),
@@ -51,6 +56,8 @@ body{
   -webkit-font-smoothing:antialiased;
   -webkit-tap-highlight-color:transparent;
   overscroll-behavior-y:none;
+  overscroll-behavior-x:none;
+  overflow-x:clip;
   min-height:100vh;
   letter-spacing:-.01em;
 }
@@ -58,8 +65,9 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 img{-webkit-user-drag:none;user-select:none}
 ::selection{background:rgba(226,197,75,.3)}
 
-#app{max-width:520px;margin:0 auto;min-height:100vh;position:relative;padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 14px)}
-.wrap{padding:0 16px}
+#app{max-width:520px;margin:0 auto;min-height:100vh;position:relative;padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 14px);overflow-x:clip}
+/* 뷰포트 폭을 넘는 이펙트는 여기서 잘립니다 (스크롤 컨테이너 아님 → 세로 스크롤·도감 가로 스크롤 그대로) */
+.wrap{padding:0 16px;overflow-x:clip}
 
 /* ---------- top bar ---------- */
 .topbar{
@@ -120,6 +128,9 @@ img{-webkit-user-drag:none;user-select:none}
   width:min(76vw,290px);aspect-ratio:1/1.28;
   display:grid;place-items:center;
   isolation:isolate;
+  max-width:100%;
+  /* 무대 자체는 자르지 않습니다: 에너지 링·빛줄기의 좌우 끝이 잘려 보이기 때문입니다.
+     넘치는 부분은 위의 #app / .wrap / html·body 가 화면 폭에서 잘라 가로 스크롤이 생기지 않습니다. */
 }
 .packstage .pstage-rays{
   position:absolute;left:50%;top:47%;width:170%;aspect-ratio:1;z-index:0;pointer-events:none;
@@ -185,7 +196,9 @@ img{-webkit-user-drag:none;user-select:none}
   filter:drop-shadow(0 0 6px rgba(255,226,150,.9));
   animation:twinkle var(--d,3.6s) ease-in-out infinite;animation-delay:var(--dl,0s);opacity:.2;
 }
-.packstage .packfloat{position:relative;z-index:3;width:64%;animation:packFloat 6.6s ease-in-out infinite}
+.packstage .packfloat{position:relative;z-index:3;width:64%;animation:packFloat 6.6s ease-in-out infinite;
+  touch-action:none;                /* 팩을 손가락으로 기울일 때 화면이 따라 밀리지 않음 */
+  -webkit-user-select:none;user-select:none}
 .packstage .packfloat[data-act]{cursor:pointer}
 .packstage .packtilt{
   position:relative;
@@ -849,11 +862,11 @@ html.modal-open,body.modal-open{overflow:hidden;overscroll-behavior:none}
 .reveal .hintline{position:relative;z-index:3;text-align:center;font-size:11px;color:#8d87a0;padding:0 18px calc(env(safe-area-inset-bottom) + 18px);min-height:44px;line-height:1.6}
 .reveal .hintline b{color:var(--gold2)}
 
-/* ---- pack tear : 상단 실링(위에서 13.5%) 절취선 ---- */
+/* ---- pack tear : 팩 위쪽 13.5% 뜯기 선 (옆으로 밀어서 뜯기) ---- */
 .packwrap{
   position:relative;width:min(66vw,252px);aspect-ratio:440/745;touch-action:none;cursor:grab;
   -webkit-user-select:none;user-select:none;
-  --seal:13.5%;            /* 절취선 = 팩 위에서 13.5% (상단 실링 바로 아래) */
+  --seal:13.5%;            /* 뜯기 선 = 팩 위에서 13.5% */
 }
 .packwrap:active{cursor:grabbing}
 .packwrap .packhalo{
@@ -883,9 +896,9 @@ html.modal-open,body.modal-open{overflow:hidden;overscroll-behavior:none}
   background-image:var(--pack);background-repeat:no-repeat;background-size:100% 100%;
   transition:transform .62s cubic-bezier(.5,.1,.2,1),opacity .62s;
 }
-.packbody .half.top{clip-path:inset(0 0 calc(100% - var(--seal)) 0)}   /* 위쪽 작은 실링 띠만 */
+.packbody .half.top{clip-path:inset(0 0 calc(100% - var(--seal)) 0)}   /* 위쪽 작은 띠만 */
 .packbody .half.bot{clip-path:inset(var(--seal) 0 0 0)}               /* 나머지 몸통(카드가 나올 입구) */
-/* 상단 실링 띠만 뜯겨 날아가고, 몸통은 잠시 남아 카드가 나오는 입구 역할 */
+/* 위쪽 작은 띠만 뜯겨 날아가고, 몸통은 잠시 남아 카드가 나오는 입구 역할 */
 .packwrap.ripped .half.top{animation:stripFly .68s cubic-bezier(.3,.8,.4,1) forwards}
 .packwrap.ripped .half.bot{transform:translateY(3%) scale(.99)}
 .packwrap.ripped .packbody{transform:translateY(30%) scale(.74);opacity:.45;transition-delay:.1s}
@@ -931,7 +944,7 @@ html.modal-open,body.modal-open{overflow:hidden;overscroll-behavior:none}
   background:linear-gradient(90deg,rgba(255,120,200,.9),rgba(255,230,120,.9),rgba(130,255,220,.9),rgba(130,170,255,.9),rgba(200,130,255,.9));
 }
 .packwrap.ripped .leak{opacity:1;height:34%;top:calc(var(--seal) - 6%);filter:blur(14px);transition:none}
-/* 다 찢은 뒤 바닥에 남는 열린 팩 입구 (카드 뭉치가 여기서 나옴) */
+/* 다 뜯은 뒤 바닥에 잠깐 남는 열린 팩 입구 (카드 무대로 넘어가면 사라짐) */
 .reveal .packfoot{
   position:absolute;z-index:2;left:50%;bottom:8.5%;width:37%;aspect-ratio:440/745;
   transform:translateX(-50%);opacity:0;pointer-events:none;
@@ -941,6 +954,8 @@ html.modal-open,body.modal-open{overflow:hidden;overscroll-behavior:none}
   transition:opacity .55s ease .1s;
 }
 .reveal .packfoot.on{opacity:.44}
+/* 카드 무대(cardstage)로 넘어가면 열린 팩은 완전히 사라집니다 — 카드와 점 표시만 남습니다 */
+.reveal.cardstage .packfoot{opacity:0;transition:opacity .45s ease}
 .reveal .packfoot::before{
   content:'';position:absolute;left:-6%;right:-6%;top:-1%;height:6%;border-radius:99px;
   background:linear-gradient(90deg,rgba(255,246,214,0),rgba(255,246,214,.95),rgba(255,246,214,0));
@@ -1656,7 +1671,7 @@ function screenHome(){
   h += '<div class="cta' + (can ? ' hot' : '') + '">';
   if (can){
     h += '<button class="btn hotbtn" data-act="open">팩 열기 · 5장</button>';
-    h += '<div class="hint">1시간마다 1팩 충전 · 최대 ' + PACK_MAX + '팩 보관<br>팩을 찢고, 카드를 뒤집고, 기울여 보세요</div>';
+    h += '<div class="hint">1시간마다 1팩 충전 · 최대 ' + PACK_MAX + '팩 보관<br>팩을 뜯고, 카드를 뒤집고, 기울여 보세요</div>';
   } else {
     h += '<button class="btn" disabled id="waitbtn">팩 충전 중…</button>';
     h += '<div class="hint">기다리는 동안 도감과 인물 기록을 확인해 보세요</div>';
@@ -2179,7 +2194,7 @@ function showPackOpen(){
   layer.innerHTML = '<div class="reveal tearmode aura-' + R.aura + '" id="reveal">' +
     '<div class="rays"></div>' +
     '<div class="rtop"><span class="t">CARD PACK</span>' +
-      '<span class="rbtns"><button data-act="tear">바로 찢기</button><button data-act="skip">빠른 공개</button></span></div>' +
+      '<span class="rbtns"><button data-act="tear">바로 뜯기</button><button data-act="skip">빠른 공개</button></span></div>' +
     '<div class="stage" id="stage">' +
       '<div class="packwrap" id="packwrap" data-act="tear">' +
         '<div class="packhalo"></div>' + body +
@@ -2187,7 +2202,7 @@ function showPackOpen(){
         '<div class="seam"><i class="fill" id="seamfill"></i><span class="cut">✂</span></div>' +
         '<div class="swipehint"></div>' +
       '</div>' +
-      '<div class="tearhint" id="tearhint">상단 <b>실링</b> 절취선을 <b>슥</b> 그어 찢어 보세요</div>' +
+      '<div class="tearhint" id="tearhint">옆으로 밀어서 뜯기</div>' +
     '</div>' +
     '<div class="packfoot" id="packfoot" aria-hidden="true"></div>' +
     '<div class="hintline" id="hintline">' + auraHint(R.aura) + '</div></div>';
@@ -2208,7 +2223,7 @@ function tearOpen(){
   var pf = document.getElementById('packfoot');
   if (pf && pf.classList) pf.classList.add('on');
   var th = document.getElementById('tearhint');
-  if (th) th.innerHTML = R.aura === 'none' ? '상단 실링이 뜯겼다!' : '<b>상단 실링이 뜯겼다!</b> 빛이 터져 나온다!';
+  if (th) th.innerHTML = R.aura === 'none' ? '팩을 뜯었다!' : '<b>팩을 뜯었다!</b> 빛이 터져 나온다!';
   var rv = document.getElementById('reveal');
   if (rv) rv.className = 'reveal aura-' + R.aura + ' opened';
   sfx('rip');
@@ -2220,8 +2235,20 @@ function tearOpen(){
   setTimeout(function(){
     if (!R || !R.alive) return;
     R.phase = 'card';
+    dropPackfoot();          /* 카드 무대로 넘어가면 열린 팩은 남기지 않습니다 */
     renderStage();
   }, R.aura === 'rainbow' ? 900 : 640);
+}
+/* 다 뜯은 팩은 카드가 나오기 시작하면 조용히 사라집니다 (카드·점 표시만 남김) */
+function dropPackfoot(){
+  var rv = document.getElementById('reveal');
+  if (rv && rv.classList) rv.classList.add('cardstage');   /* CSS에서 열린 팩을 즉시 지웁니다 */
+  var pf = document.getElementById('packfoot');
+  if (!pf) return;
+  if (pf.classList) pf.classList.remove('on');
+  setTimeout(function(){
+    if (pf.parentNode) pf.parentNode.removeChild(pf);
+  }, 620);
 }
 function renderStage(){
   if (!R) return;
@@ -2404,7 +2431,7 @@ function showHelp(opts){
 function helpSheetHTML(){
   var h = '<h2>게임 방법</h2><p class="sub">GRIMZ 세계관 카드 70장을 모으는 수집 게임입니다.</p>';
   h += '<div class="locksec"><h4>무료 팩</h4><p>1시간마다 카드팩이 1개 충전됩니다. 최대 5개까지 쌓이고, 가득 차면 타이머가 멈춥니다. 첫 시작 시 3팩이 지급됩니다.</p></div>';
-  h += '<div class="locksec"><h4>카드팩</h4><p>한 팩에 5장. 5번째 카드는 R 이상 확정입니다. 같은 팩 안에서 같은 카드가 두 번 나오지는 않습니다.<br><br>팩을 열면 절취선을 손가락으로 슥 그어 찢으세요. 팩 틈새로 새어 나오는 빛의 색(보랏빛 · 금빛 · 무지개빛)으로 어떤 등급이 들었는지 미리 알 수 있습니다. 카드는 탭해서 3D로 뒤집습니다.</p></div>';
+  h += '<div class="locksec"><h4>카드팩</h4><p>한 팩에 5장. 5번째 카드는 R 이상 확정입니다. 같은 팩 안에서 같은 카드가 두 번 나오지는 않습니다.<br><br>팩을 열면 팩 위쪽을 옆으로 밀어서 뜯으세요. 팩 틈새로 새어 나오는 빛의 색(보랏빛 · 금빛 · 무지개빛)으로 어떤 등급이 들었는지 미리 알 수 있습니다. 카드는 탭해서 3D로 뒤집습니다.</p></div>';
   h += '<div class="locksec"><h4>NEW · 중복</h4><p>처음 얻은 카드는 뽑기에서 <b>NEW!</b> 뱃지로 표시됩니다. 도감에 새 카드 표시가 붙고, <b>도감 탭에 들어가 썸네일을 보는 순간</b> 자동으로 확인 처리되어 표시가 사라집니다. 이미 가진 카드는 중복으로 바뀌며 얻는 블랙코인·별을 바로 보여 줍니다.</p></div>';
   h += '<div class="locksec"><h4>카드 연출</h4><p>등급마다 카드가 다르게 보입니다. N은 도트(픽셀아트), R은 깔끔한 2D 일러스트에 은빛 메탈 프레임, SR은 컬러 조명이 깔린 장면 일러스트와 홀로그램, SSR은 시네마틱 클로즈업에 금장 풀아트, SAR은 전용 일러스트에 무지개 홀로그램과 손가락 기울기 반응, STORY는 필름 프레임, SNS는 휴대폰 UI, SECRET은 기밀문서 프레임입니다.<br><br>카드를 누르거나 손가락·마우스를 움직이면 넓게 기울고, 일러스트·프레임·홀로그램이 서로 다른 깊이로 따라 움직입니다.</p></div>';
   h += '<div class="locksec"><h4>블랙코인 · 별</h4><p>중복 카드는 자동으로 블랙코인으로 바뀝니다. SR 이상 중복은 별도 함께 줍니다. 블랙코인은 팩 구입과 별 환전에, 별은 미보유 카드 인화에 씁니다.</p></div>';
