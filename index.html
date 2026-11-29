@@ -634,10 +634,15 @@ img{-webkit-user-drag:none;user-select:none}
 
 /* ---------- overlay / sheet ---------- */
 #layer{position:relative;z-index:60}
+/* 팝업(시트·개봉 연출·인트로)이 열려 있는 동안에는 뒤쪽 페이지가 스크롤되지 않습니다.
+   스크롤 위치는 JS가 기억해 두었다가 닫는 순간 그대로 되돌립니다(도감에서 보던 자리 유지). */
+html.modal-open,body.modal-open{overflow:hidden;overscroll-behavior:none}
 .sheet{
   position:fixed;inset:0;display:flex;align-items:flex-end;justify-content:center;
   background:rgba(3,3,7,.86);z-index:70;
   animation:fadeIn .2s ease;
+  overscroll-behavior:contain;      /* 백드롭 드래그가 뒤쪽 창으로 이어지지 않게 */
+  touch-action:none;                /* 백드롭에서는 팬 제스처 자체를 시작하지 않음 */
 }
 .sheet .panel{
   width:100%;max-width:520px;max-height:90vh;overflow-y:auto;overflow-x:hidden;
@@ -646,9 +651,24 @@ img{-webkit-user-drag:none;user-select:none}
   padding:8px 16px calc(20px + env(safe-area-inset-bottom));
   animation:slideUp .28s cubic-bezier(.2,.9,.3,1);
   -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;      /* 모달 본문 끝에서 뒤쪽으로 스크롤이 새지 않음 */
+  touch-action:pan-y;               /* 본문 안에서는 세로 스크롤만 허용 */
 }
 .grab{width:38px;height:4px;border-radius:99px;background:rgba(255,255,255,.22);margin:0 auto 12px}
-.sheet-close{position:sticky;top:0;display:flex;justify-content:flex-end;z-index:2}
+.sheet-head{
+  position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:flex-end;gap:8px;
+  margin:-2px 0 2px;padding:2px 0 6px;
+  background:linear-gradient(to bottom,#14141e 72%,rgba(20,20,30,0));
+}
+.sheet-back{
+  margin-right:auto;display:inline-flex;align-items:center;gap:5px;
+  padding:7px 11px;border-radius:11px;
+  background:rgba(255,255,255,.06);border:1px solid var(--line2);
+  color:#e7e1f2;font-size:11.5px;font-weight:700;
+}
+.sheet-back:active{background:rgba(255,255,255,.14)}
+.sheet-back .ar{font-size:13px;line-height:1;color:var(--gold2)}
+.sheet-back .lb{color:var(--muted);font-weight:600;font-size:10.5px;max-width:38vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sheet h2{margin:0 0 4px;font-size:17px;letter-spacing:.02em}
 .sheet .sub{font-size:11.5px;color:var(--muted);margin:0 0 14px;line-height:1.5}
 
@@ -669,7 +689,7 @@ img{-webkit-user-drag:none;user-select:none}
 .ownedline b{font-size:14px}
 
 /* character sheet */
-.charhero{position:relative;margin:-16px -16px 0;height:210px;overflow:hidden}
+.charhero{position:relative;margin:6px -16px 0;height:210px;overflow:hidden}
 .charhero img{width:100%;height:100%;object-fit:cover;object-position:50% 18%;display:block}
 .charhero .grad{position:absolute;inset:0;background:linear-gradient(to top,#0d0d15 4%,rgba(13,13,21,.55) 42%,rgba(13,13,21,.15) 100%)}
 .charhero .nmwrap{position:absolute;left:16px;right:16px;bottom:12px}
@@ -693,7 +713,7 @@ img{-webkit-user-drag:none;user-select:none}
 .reveal{
   position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;
   background:radial-gradient(circle at 50% 42%,#1b1b2e 0%,#0a0a12 46%,#05050a 100%);
-  overflow:hidden;
+  overflow:hidden;overscroll-behavior:contain;
 }
 .reveal .rays{
   position:absolute;left:50%;top:40%;width:96vmax;height:96vmax;transform:translate(-50%,-50%);
@@ -868,7 +888,7 @@ img{-webkit-user-drag:none;user-select:none}
 }
 .sumcard h3{margin:0 0 4px;font-size:15px}
 .sumcard .s{font-size:11px;color:var(--muted)}
-.sumlist{display:flex;gap:6px;margin:12px 0 0;overflow-x:auto;padding-bottom:2px}
+.sumlist{display:flex;gap:6px;margin:12px 0 0;overflow-x:auto;padding-bottom:2px;overscroll-behavior-x:contain}
 .sumlist .it{flex:0 0 auto;width:52px;text-align:center}
 .sumlist .it .card{width:52px}
 .sumlist .it .tag{margin-top:4px;font-size:8.5px;font-weight:800;letter-spacing:.04em}
@@ -901,6 +921,7 @@ img{-webkit-user-drag:none;user-select:none}
 .intro{
   position:fixed;inset:0;z-index:95;display:flex;flex-direction:column;align-items:center;justify-content:center;
   background:radial-gradient(circle at 50% 38%,#1a1a2b,#06060b 62%);text-align:center;padding:24px;
+  overscroll-behavior:contain;
 }
 .intro .mk{width:64px;height:64px;margin-bottom:22px;filter:drop-shadow(0 0 22px rgba(226,197,75,.55));animation:float 6s ease-in-out infinite}
 .intro h1{margin:0;font-size:38px;letter-spacing:.4em;font-weight:800;text-indent:.4em;
@@ -1527,9 +1548,13 @@ function screenChars(){
   return h;
 }
 
-function showChar(id){
+function showChar(id, opts){
+  if (!CHAR_BY_ID[id]) return;
+  openSheet(charSheetHTML(id), false, viewFor('char', id, opts), opts);
+}
+function charSheetHTML(id){
   var ch = CHAR_BY_ID[id];
-  if (!ch) return;
+  if (!ch) return '';
   var list = cardsOfChar(id);
   var own = ownedOfChar(id);
   var tiers = [
@@ -1559,7 +1584,7 @@ function showChar(id){
   });
   h += '</div>';
   h += '<div class="btnrow"><button class="btn ghost" data-act="close">닫기</button></div>';
-  openSheet(h);
+  return h;
 }
 
 /* ================= SHOP ================= */
@@ -1622,19 +1647,142 @@ function gradeColor(g){
   return {N:'#c8c4d4',R:'#6fb3ff',SR:'#b98cff',SSR:'#f5c84c',SAR:'#ff9be0',STORY:'#6fe3d8',SNS:'#ff9ec4',SECRET:'#ff6b6b'}[g] || '#fff';
 }
 
+/* ================= SCROLL LOCK ================= */
+/* 팝업이 열린 동안 뒤쪽 페이지(도감 그리드 · body)를 완전히 붙잡아 둡니다.
+   - html/body에 modal-open → 문서 스크롤 자체를 끔
+   - 스크롤 위치를 기억했다가 닫을 때 그대로 되돌림
+   - 모달 안에서 스크롤할 수 있는 곳(시트 본문 등)만 터치 이동을 허용,
+     백드롭·틸트 카드처럼 스크롤 대상이 아닌 곳은 touchmove를 막아
+     iOS의 고무줄 스크롤까지 막습니다. */
+var scrollLock = {on: false, y: 0};
+
+function scrollTopNow(){
+  if (typeof window.pageYOffset === 'number') return window.pageYOffset;
+  var de = document.documentElement;
+  if (de && typeof de.scrollTop === 'number') return de.scrollTop;
+  var b = document.body;
+  if (b && typeof b.scrollTop === 'number') return b.scrollTop;
+  return 0;
+}
+function setRootClass(on){
+  var els = [document.documentElement, document.body];
+  for (var i = 0; i < els.length; i++){
+    var el = els[i];
+    if (el && el.classList){
+      if (on) el.classList.add('modal-open');
+      else el.classList.remove('modal-open');
+    }
+  }
+}
+function lockScroll(){
+  if (scrollLock.on) return;
+  scrollLock.y = scrollTopNow();
+  scrollLock.on = true;
+  setRootClass(true);
+}
+function unlockScroll(){
+  if (!scrollLock.on) return;
+  scrollLock.on = false;
+  setRootClass(false);
+  /* 닫는 순간 보던 자리로 정확히 되돌립니다. */
+  if (window.scrollTo) window.scrollTo(0, scrollLock.y);
+  else if (document.documentElement) document.documentElement.scrollTop = scrollLock.y;
+}
+/* 이 요소(또는 조상)가 실제로 스크롤할 수 있는 상자인지 */
+function isScrollBox(el){
+  var body = document.body, root = document.documentElement;
+  while (el && el !== body && el !== root && el.nodeType === 1){
+    var st = null;
+    try{ if (window.getComputedStyle) st = window.getComputedStyle(el); }catch(e){ st = null; }
+    if (st){
+      var oy = st.overflowY, ox = st.overflowX;
+      if ((oy === 'auto' || oy === 'scroll' || oy === 'overlay') && el.scrollHeight > el.clientHeight + 2) return true;
+      if ((ox === 'auto' || ox === 'scroll' || ox === 'overlay') && el.scrollWidth > el.clientWidth + 2) return true;
+    }
+    el = el.parentNode;
+  }
+  return false;
+}
+function onModalTouchMove(e){
+  if (!scrollLock.on) return;
+  if (!e || !e.cancelable) return;
+  if (isScrollBox(e.target)) return;   /* 모달 본문 스크롤만 통과 */
+  e.preventDefault();                  /* 백드롭·틸트 카드 드래그는 뒤쪽으로 새지 않음 */
+}
+
 /* ================= SHEET ================= */
-function openSheet(html, noClose){
+/* 시트 히스토리 — 인물 상세 → 관련 카드 → 그 인물 기록 … 처럼 팝업 안에서
+   화면을 옮겨 다녀도 ← 뒤로 로 직전 화면에 바로 돌아올 수 있게 합니다. */
+var sheetNav = [];   /* [{kind:'char'|'card'|'help', id, scrollTop}] */
+
+function sheetPanel(){
+  try{
+    if (document.querySelector) return document.querySelector('#layer .sheet .panel');
+  }catch(e){}
+  return null;
+}
+/* 화면을 떠나기 전에 보던 스크롤 위치를 그 화면에 기억해 둡니다. */
+function rememberSheetScroll(){
+  if (!sheetNav.length) return;
+  var p = sheetPanel();
+  if (p && typeof p.scrollTop === 'number') sheetNav[sheetNav.length - 1].scrollTop = p.scrollTop;
+}
+function viewLabel(v){
+  if (!v) return '이전 화면';
+  if (v.kind === 'char' && CHAR_BY_ID[v.id]) return CHAR_BY_ID[v.id].name;
+  if (v.kind === 'card' && CARD_BY_ID[v.id]) return CARD_BY_ID[v.id].name;
+  if (v.kind === 'help') return '도움말';
+  return '이전 화면';
+}
+function backBarHTML(prev){
+  return '<button class="sheet-back" data-act="sheet-back" aria-label="뒤로">' +
+    '<span class="ar">←</span>뒤로<span class="lb">' + esc(viewLabel(prev)) + '</span></button>';
+}
+function openView(view, opts){
+  if (!view) return;
+  opts = opts || {};
+  opts.view = view;          /* 같은 뷰 객체를 다시 쓰면서 보던 스크롤 위치도 유지 */
+  if (view.kind === 'char') showChar(view.id, opts);
+  else if (view.kind === 'card') showCard(view.id, opts);
+  else if (view.kind === 'help') showHelp(opts);
+}
+function viewFor(kind, id, opts){
+  if (opts && opts.view) return opts.view;
+  return {kind: kind, id: id};
+}
+function goSheetBack(){
+  if (sheetNav.length <= 1){ closeSheet(); return; }
+  sheetNav.pop();                     /* 지금 보고 있는 화면 */
+  var prev = sheetNav.pop();          /* 직전 화면 — 다시 열면서 새로 push */
+  sfx('tap');
+  openView(prev, {fromBack: true});
+}
+
+function openSheet(html, noClose, view, opts){
+  opts = opts || {};
   var layer = document.getElementById('layer');
+  lockScroll();
+  if (!opts.fromBack) rememberSheetScroll();
+  if (opts.replace && sheetNav.length) sheetNav.pop();
+  var back = sheetNav.length ? backBarHTML(sheetNav[sheetNav.length - 1]) : '';
   layer.innerHTML = '<div class="sheet" id="sheetbg"><div class="panel"><div class="grab"></div>' +
-    (noClose ? '' : '<div class="sheet-close"><button class="iconbtn" data-act="close" aria-label="닫기">✕</button></div>') +
-    html + '</div></div>';
+    '<div class="sheet-head">' + back +
+    (noClose ? '' : '<button class="iconbtn" data-act="close" aria-label="닫기">✕</button>') +
+    '</div>' + html + '</div></div>';
+  if (view) sheetNav.push(view);
+  if (view && view.scrollTop){
+    var np = layer.querySelector ? layer.querySelector('.panel') : null;
+    if (np) np.scrollTop = view.scrollTop;
+  }
 }
 function closeSheet(){
   document.getElementById('layer').innerHTML = '';
+  sheetNav = [];
+  unlockScroll();
 }
 
 /* ================= LOCKED CARD ================= */
-function showLockedCard(c){
+function showLockedCard(c, opts){
   var cost = PRINT_COST[c.grade];
   var h = '<div class="detail-top">' + cardHTML(c, {locked: true}) + '</div>';
   h += '<div class="detail-info">';
@@ -1647,15 +1795,15 @@ function showLockedCard(c){
        (S.stars >= cost ? '이 번호의 카드 인화하기' : '별이 부족합니다 (✦' + cost + ')') + '</button></div>';
   h += '<div class="btnrow"><button class="btn ghost" data-act="close">닫기</button></div>';
   h += '</div>';
-  openSheet(h);
+  openSheet(h, false, viewFor('card', c.id, opts), opts);
 }
 
 /* ================= CARD DETAIL ================= */
-function showCard(id){
+function showCard(id, opts){
   var c = CARD_BY_ID[id];
   if (!c) return;
   var own = S.owned[id] || 0;
-  if (!own){ showLockedCard(c); return; }
+  if (!own){ showLockedCard(c, opts); return; }
   var ch = CHAR_BY_ID[c.char];
   if (S.fresh[id]){
     delete S.fresh[id];
@@ -1697,7 +1845,7 @@ function showCard(id){
     h += '<div class="btnrow"><button class="btn ghost" data-act="char" data-v="' + ch.id + '">' + esc(ch.name) + ' 기록 보기</button></div>';
   }
   h += '</div>';
-  openSheet(h);
+  openSheet(h, false, viewFor('card', id, opts), opts);
 }
 
 /* ================= ACTIONS ================= */
@@ -1734,7 +1882,7 @@ function printCard(id){
   toast('<b>' + esc(c.name) + '</b> 카드를 인화했습니다');
   if (done.length) setTimeout(function(){ toast('<b>' + esc(done.join(', ')) + '</b> 도감 완성! ✦15'); }, 1400);
   render();
-  showCard(id);
+  showCard(id, {replace: true});
 }
 function toggleMute(){
   S.muted = !S.muted;
@@ -1791,6 +1939,7 @@ function showPackOpen(){
     ? '<div class="packbody"><div class="half top"><img src="' + pk + '" alt=""></div>' +
       '<div class="half bot"><img src="' + pk + '" alt=""></div></div>'
     : '<div class="packbody flat"></div>';
+  lockScroll();
   layer.innerHTML = '<div class="reveal tearmode aura-' + R.aura + '" id="reveal">' +
     '<div class="rays"></div>' +
     '<div class="rtop"><span class="t">CARD PACK</span>' +
@@ -1969,6 +2118,7 @@ function showSummary(){
     (S.packs > 0 ? '<div class="btnrow"><button class="btn ghost" data-act="again">한 번 더 (' + S.packs + '팩)</button></div>' : '') +
     '</div></div></div>' +
     '<div class="hintline"></div></div>';
+  lockScroll();
   layer.innerHTML = h;
   sfx('coin');
 }
@@ -2008,7 +2158,10 @@ function sparks(g){
 }
 
 /* ================= HELP ================= */
-function showHelp(){
+function showHelp(opts){
+  openSheet(helpSheetHTML(), false, viewFor('help', 'help', opts), opts);
+}
+function helpSheetHTML(){
   var h = '<h2>게임 방법</h2><p class="sub">GRIMZ 세계관 카드 70장을 모으는 수집 게임입니다.</p>';
   h += '<div class="locksec"><h4>무료 팩</h4><p>1시간마다 카드팩이 1개 충전됩니다. 최대 5개까지 쌓이고, 가득 차면 타이머가 멈춥니다. 첫 시작 시 3팩이 지급됩니다.</p></div>';
   h += '<div class="locksec"><h4>카드팩</h4><p>한 팩에 5장. 5번째 카드는 R 이상 확정입니다. 같은 팩 안에서 같은 카드가 두 번 나오지는 않습니다.<br><br>팩을 열면 절취선을 손가락으로 슥 그어 찢으세요. 팩 틈새로 새어 나오는 빛의 색(보랏빛 · 금빛 · 무지개빛)으로 어떤 등급이 들었는지 미리 알 수 있습니다. 카드는 탭해서 3D로 뒤집습니다.</p></div>';
@@ -2018,7 +2171,7 @@ function showHelp(){
   h += '<div class="locksec"><h4>도감 · 인물 기록</h4><p>인물마다 카드를 1·2·3·4장 모으면 프로필, 능력, 관계, 시크릿이 차례로 열립니다. 한 인물의 카드를 모두 모으면 별 15개를 받습니다.</p></div>';
   h += '<div class="locksec"><h4>저장</h4><p>이 기기의 브라우저에 자동 저장됩니다. 브라우저 데이터를 지우면 기록도 사라집니다.</p></div>';
   h += '<div class="btnrow"><button class="btn ghost" data-act="close">닫기</button></div>';
-  openSheet(h);
+  return h;
 }
 
 /* ================= TIMER ================= */
@@ -2052,6 +2205,7 @@ function tick(){
 /* ================= INTRO ================= */
 function showIntro(){
   var layer = document.getElementById('layer');
+  lockScroll();
   layer.innerHTML = '<div class="intro">' +
     '<div class="mk">' + markSVG() + '</div>' +
     '<h1 style="font-size:38px;letter-spacing:.4em">GRIMZ</h1>' +
@@ -2095,6 +2249,7 @@ function onClick(e){
   if (act === 'again'){ openPack(); return; }
   if (act === 'close-reveal'){ closeReveal(); return; }
   if (act === 'card'){ sfx('tap'); showCard(v); return; }
+  if (act === 'sheet-back'){ goSheetBack(); return; }
   if (act === 'char'){ sfx('tap'); showChar(v); return; }
   if (act === 'print'){ printCard(v); return; }
   if (act === 'buy'){ buyPack(v); return; }
@@ -2245,6 +2400,8 @@ function boot(){
   document.addEventListener('pointerup', onPointerUp, {passive: true});
   document.addEventListener('pointercancel', onPointerUp, {passive: true});
   document.addEventListener('click', onBgClick);
+  /* 백드롭 드래그가 뒤쪽 창을 스크롤하지 않도록 캔슬 가능한 리스너로 막습니다. */
+  document.addEventListener('touchmove', onModalTouchMove, {passive: false});
   document.addEventListener('visibilitychange', function(){
     if (!document.hidden){ chargeTick(); save(); updateTimer(); }
   });
