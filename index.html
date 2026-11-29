@@ -829,6 +829,8 @@ img{-webkit-user-drag:none;user-select:none}
 .tiltwrap .card{width:100%}
 .card[data-tilt]{
   transition:transform .62s cubic-bezier(.16,1.28,.32,1);
+  /* 손가락 기울기를 쓰려면 브라우저가 제스처를 스크롤로 가로채면 안 됩니다(가로채면 pointercancel로 튕겨 돌아오며 깜박임). */
+  touch-action:none;-webkit-user-select:none;user-select:none;
 }
 .card[data-tilt].tilting{transition:transform .07s linear}
 .card[data-tilt].snap{transition:transform .68s cubic-bezier(.16,1.5,.3,1)}
