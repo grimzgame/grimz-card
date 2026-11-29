@@ -952,10 +952,10 @@ html.modal-open,body.modal-open{overflow:hidden;overscroll-behavior:none}
   transform:translate(-50%,-50%);border-radius:14px;
   box-shadow:
     0 0 4px 1px rgba(255,253,255,.50),
-    0 0 14px 4px rgba(255,140,225,.90),
-    0 0 32px 9px rgba(255,215,140,.66),
-    0 0 58px 16px rgba(120,225,255,.56),
-    0 0 104px 26px rgba(190,140,255,.38);
+    0 0 14px 4px rgba(255,140,225,.88),
+    0 0 30px 8px rgba(255,215,140,.58),
+    0 0 52px 13px rgba(120,225,255,.44),
+    0 0 82px 18px rgba(190,140,255,.24);
   opacity:1;
   animation:rimGlow 7s ease-in-out infinite;
 }
@@ -1032,9 +1032,10 @@ html.modal-open,body.modal-open{overflow:hidden;overscroll-behavior:none}
 }
 .aura-violet .packwrap .leak{opacity:.45;background:linear-gradient(90deg,transparent,rgba(180,130,255,.92) 50%,transparent)}
 .aura-gold .packwrap .leak{opacity:.5;background:linear-gradient(90deg,transparent,rgba(255,215,110,.95) 50%,transparent)}
+/* 무지개 팩: 틈새 빛은 '띠'가 아니라 부드럽게 번지는 빛무리로 */
 .aura-rainbow .packwrap .leak{
-  opacity:.62;animation:leakPulse 1.8s ease-in-out infinite;
-  background:linear-gradient(90deg,rgba(255,120,200,.9),rgba(255,230,120,.9),rgba(130,255,220,.9),rgba(130,170,255,.9),rgba(200,130,255,.9));
+  opacity:.42;filter:blur(18px);animation:leakPulse 2.6s ease-in-out infinite;
+  background:linear-gradient(90deg,rgba(255,120,200,.85),rgba(255,230,120,.85),rgba(130,255,220,.85),rgba(130,170,255,.85),rgba(200,130,255,.85));
 }
 .packwrap.ripped .leak{opacity:1;height:34%;top:calc(var(--seal) - 6%);filter:blur(14px);transition:none}
 /* 2026-11-29: 팩이 뜯기면 곧바로 카드 무대로 넘어갑니다.
