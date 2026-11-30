@@ -776,34 +776,35 @@ img{-webkit-user-drag:none;user-select:none}
 .card.mini.locked .lockmark{width:24%;max-width:24px}
 
 /* ---------- collection ---------- */
-.collhead{display:flex;gap:14px;align-items:center;margin-top:4px}
+/* 도감 상단 — 요약 한 줄(링 + 지금 보는 시즌 + 전체 보기) + 4칸 시즌 타일 + 보유/등급 칩 두 줄.
+   예전엔 74px 링 + 시즌 진행바 4줄 + 시즌 칩 줄이 따로 있어 첫 화면을 다 먹었습니다. */
+.collsum{display:flex;align-items:center;gap:10px;margin:2px 0 0}
 .ring{position:relative;width:74px;height:74px;flex:0 0 auto}
-.ring svg{transform:rotate(-90deg)}
+.ring svg{transform:rotate(-90deg);display:block}
 .ring .ct{
   position:absolute;inset:0;display:grid;place-items:center;text-align:center;line-height:1;
 }
 .ring .ct b{font-size:17px;font-weight:900}
 .ring .ct span{font-size:8.5px;color:var(--muted);display:block;margin-top:3px;letter-spacing:.08em}
-.collmeta{flex:1;min-width:0}
-.collmeta h2{margin:0;font-size:16px;letter-spacing:.02em}
-.collmeta p{margin:5px 0 0;font-size:11px;color:var(--muted);line-height:1.5}
-.filters{
-  display:flex;gap:6px;overflow-x:auto;padding:12px 0 4px;margin:0 -16px;padding-left:16px;padding-right:16px;
-  scrollbar-width:none;-webkit-overflow-scrolling:touch;
-}
-.filters::-webkit-scrollbar{display:none}
-/* 시즌별 수집률 (도감 상단) */
-.seasonbars{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.ring.sm{width:46px;height:46px}
+.ring.sm .ct b{font-size:12.5px;letter-spacing:-.03em}
+.colltxt{flex:1;min-width:0}
+.colltxt .t1{font-size:12.5px;font-weight:800;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.colltxt .t2{font-size:9.5px;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}
+.allchip{margin-left:auto;padding:6px 9px;font-size:10px}
+/* 시즌별 수집률 — 4칸 세그먼트 타일 (각 칸이 시즌 선택 버튼) */
+.seasonbars{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:8px}
 .sbrow{
-  display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;border-radius:11px;
-  background:var(--panel);border:1px solid var(--line);text-align:left;
+  display:flex;flex-direction:column;align-items:stretch;gap:3px;width:100%;min-width:0;
+  padding:6px 7px 7px;border-radius:11px;text-align:left;
+  background:var(--panel);border:1px solid var(--line);
 }
-.sbrow.on{border-color:rgba(226,197,75,.4);background:rgba(226,197,75,.07)}
-.sbrow .sbn{flex:0 0 62px;font-size:10.5px;font-weight:800;letter-spacing:.02em}
-.sbrow .sbb{flex:1;height:5px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden}
+.sbrow.on{border-color:rgba(226,197,75,.42);background:rgba(226,197,75,.08)}
+.sbrow .sbn{font-size:9.5px;font-weight:800;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sbrow .sbv{display:flex;align-items:baseline;gap:3px;font-size:8.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sbrow .sbv b{color:#ded8ec;font-size:9.5px;margin-left:auto}
+.sbrow .sbb{height:3px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
 .sbrow .sbb i{display:block;height:100%;border-radius:99px;transition:width .5s}
-.sbrow .sbv{flex:0 0 auto;font-size:9.5px;color:var(--muted);font-variant-numeric:tabular-nums}
-.sbrow .sbv b{color:#ded8ec;font-size:10.5px;margin-left:4px}
 /* 도감 그리드 안의 시즌 구분 줄 */
 .grid .sechead{
   grid-column:1 / -1;display:flex;align-items:center;justify-content:space-between;
@@ -819,12 +820,34 @@ img{-webkit-user-drag:none;user-select:none}
   border:1px solid var(--line);background:rgba(255,255,255,.03);font-size:9.5px;color:var(--muted);
 }
 .schip b{font-size:9.5px;font-weight:800}
+/* 보유 / 등급 칩 줄 — 한 줄 가로 스크롤 대신 줄바꿈으로 전부 보이게 */
+.fgroup{display:flex;align-items:flex-start;gap:7px;margin-top:8px}
+.flabel{flex:0 0 24px;padding-top:7px;font-size:9px;font-weight:800;letter-spacing:.1em;color:var(--dim)}
+.filters{
+  display:flex;flex-wrap:wrap;gap:5px;flex:1;min-width:0;
+}
 .fchip{
-  flex:0 0 auto;padding:7px 11px;border-radius:99px;font-size:11px;font-weight:700;
+  flex:0 0 auto;padding:6px 9px;border-radius:99px;font-size:10.5px;font-weight:700;
   background:var(--panel);border:1px solid var(--line);color:#b9b3c9;white-space:nowrap;
 }
 .fchip.on{background:rgba(226,197,75,.14);border-color:rgba(226,197,75,.45);color:var(--gold2)}
 .fchip.hot{border-color:rgba(255,160,40,.6);color:#ffcf72;background:rgba(255,160,40,.12)}
+/* 시즌 타일은 칩(sbrow fchip)이면서 4칸 세그먼트 — 칩 기본 모양을 타일로 덮어씁니다 */
+.seasonbars .sbrow{padding:6px 7px 7px;border-radius:11px;white-space:normal;flex:0 0 auto}
+/* 도감 빈 상태 안내 */
+.emptybox{margin-top:12px;padding:30px 18px;border-radius:16px;background:var(--panel);border:1px solid var(--line);text-align:center}
+.emptybox .etx{font-size:12px;color:var(--muted);line-height:1.75}
+.emptybox .btnrow{margin-top:14px;justify-content:center}
+/* 작은 폰(320px)에서는 칩을 조금 졸려 등급 8종이 두 줄 안에 들어가게 */
+@media(max-width:359px){
+  .fgroup{gap:5px}
+  .flabel{flex:0 0 19px;font-size:8.5px;padding-top:6px}
+  .fgroup .filters{gap:4px}
+  .fgroup .fchip{padding:5px 6px;font-size:9.5px}
+  .allchip{padding:6px 7px;font-size:9.5px}
+  .sbrow .sbn{font-size:9px}
+  .sbrow .sbv{font-size:8px}
+}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
 @media(min-width:430px){.grid{grid-template-columns:repeat(4,1fr);gap:9px}}
 .grid .cell{position:relative}
@@ -1688,7 +1711,7 @@ function fresh(){
     v: 2, tab: 'home', owned: {}, coins: 300, stars: 0, packs: 3,
     lastCharge: Date.now(), opened: 0, draws: 0, claimed: {},
     fresh: {}, muted: false, seenIntro: false,
-    filter: 'ALL', season: 'ALL', shopSeason: 'ALL', pack: 'archive'
+    filter: 'ALL', season: 's1', shopSeason: 'ALL', pack: 'archive'
   };
 }
 /* 예전 세이브("No.001" · "001" · "S1-001" 같은 키)도 시즌 1 카드로 이어 줍니다. */
@@ -2469,57 +2492,76 @@ function screenCollection(){
   var shownOwned = seasonMode ? ownedInSeason(S.season) : owned;
   var shownTotal = seasonMode ? (SEASON_POOL[S.season] || []).length : TOTAL;
   var pct = shownTotal ? Math.round(shownOwned / shownTotal * 100) : 0;
+  var base = inSeasonCards(S.season);
+  var baseOwned = base.filter(function(c){ return S.owned[c.id]; }).length;
+  var baseMissing = base.length - baseOwned;
+  var freshN = freshCount();
   var h = '';
   h += '<div class="sect-head" style="margin-top:6px"><h2>카드 도감</h2><span class="more">' + shownOwned + ' / ' + shownTotal + '</span></div>';
-  h += '<div class="collhead">' +
-    '<div class="ring">' + ringSVG(pct, '#e2c54b') + '<div class="ct"><div><b>' + pct + '%</b><span>완성</span></div></div></div>' +
-    '<div class="collmeta"><h2>' + (S.season === 'ALL' ? 'GRIMZ ARCHIVE' : seasonLabelText(S.season)) + '</h2>' +
-    '<p>' + (S.season === 'ALL'
-      ? '시즌 1 · 2 · 3 · 확장 시크릿까지 ' + TOTAL + '장. 시즌을 골라 그 시즌 카드만 모아 볼 수 있습니다.'
-      : seasonLabelText(S.season) + ' 카드 ' + (SEASON_POOL[S.season] || []).length + '장을 모으는 중입니다.') +
-    '</p></div>' +
+
+  /* 요약 한 줄 — 링 + 지금 보고 있는 시즌 + 전체 보기 (예전 74px 링 + 설명 두 줄을 한 줄로) */
+  h += '<div class="collsum">' +
+    '<div class="ring sm">' + ringSVG(pct, SEASON_COLOR[S.season] || '#e2c54b', 46) +
+      '<div class="ct"><div><b>' + pct + '%</b></div></div></div>' +
+    '<div class="colltxt">' +
+      '<div class="t1">' + (seasonMode ? seasonLabelText(S.season) : '전체 시즌 · GRIMZ') + '</div>' +
+      '<div class="t2">' + shownOwned + ' / ' + shownTotal + '장 수집 · 완성 ' + pct + '%</div>' +
+    '</div>' +
+    '<button class="fchip allchip' + (seasonMode ? '' : ' on') + '" data-act="season" data-v="ALL">전체 ' + TOTAL + '</button>' +
     '</div>';
 
-  /* 시즌별 수집률 — 어느 시즌을 얼마나 모았는지 한눈에 */
+  /* 시즌 선택 + 시즌별 수집률을 4칸 세그먼트 하나로 (예전 진행바 4줄 + 시즌 칩 중복 제거) */
   h += '<div class="seasonbars">';
   SEASON_ORDER.forEach(function(s){
     var total = (SEASON_POOL[s] || []).length;
     var got = ownedInSeason(s);
     var p = total ? Math.round(got / total * 100) : 0;
-    h += '<button class="sbrow' + (S.season === s ? ' on' : '') + '" data-act="season" data-v="' + s + '">' +
+    h += '<button class="sbrow fchip' + (S.season === s ? ' on' : '') + '" data-act="season" data-v="' + s + '">' +
          '<span class="sbn" style="color:' + SEASON_COLOR[s] + '">' + SEASON_NAME[s] + '</span>' +
+         '<span class="sbv">' + got + '/' + total + ' <b>' + p + '%</b></span>' +
          '<span class="sbb"><i style="width:' + p + '%;background:' + SEASON_COLOR[s] + '"></i></span>' +
-         '<span class="sbv">' + got + '/' + total + ' <b>' + p + '%</b></span></button>';
+         '</button>';
   });
   h += '</div>';
 
-  var base = inSeasonCards(S.season);
-  var baseOwned = base.filter(function(c){ return S.owned[c.id]; }).length;
-
-  h += '<div class="filters">';
-  h += '<button class="fchip' + (S.season === 'ALL' ? ' on' : '') + '" data-act="season" data-v="ALL">전체 시즌</button>';
-  SEASON_ORDER.forEach(function(s){
-    h += '<button class="fchip' + (S.season === s ? ' on' : '') + '" data-act="season" data-v="' + s + '">' + SEASON_NAME[s] + '</button>';
-  });
-  var freshN = freshCount();
+  /* 보유 상태 — 전체 / 보유만 / 미보유 (+ 새 카드). 등급과 줄을 나눠 잘리지 않게 */
+  h += '<div class="fgroup"><span class="flabel">보유</span><div class="filters">';
+  h += '<button class="fchip' + (S.filter === 'ALL' ? ' on' : '') + '" data-act="filter" data-v="ALL">전체</button>';
+  h += '<button class="fchip' + (S.filter === 'OWNED' ? ' on' : '') + '" data-act="filter" data-v="OWNED">보유만 ' + baseOwned + '</button>';
+  h += '<button class="fchip' + (S.filter === 'NEW' ? ' on' : '') + '" data-act="filter" data-v="NEW">미보유 ' + baseMissing + '</button>';
   if (freshN) h += '<button class="fchip hot' + (S.filter === 'FRESH' ? ' on' : '') + '" data-act="filter" data-v="FRESH">새 카드 ' + freshN + '</button>';
+  h += '</div></div>';
+
+  /* 등급 — 고른 시즌 기준 보유 수 / 전체 수 */
+  h += '<div class="fgroup"><span class="flabel">등급</span><div class="filters">';
   GRADE_ORDER.forEach(function(g){
     var list = base.filter(function(c){ return c.grade === g; });
     if (!list.length) return;
     var got = list.filter(function(c){ return S.owned[c.id]; }).length;
     h += '<button class="fchip' + (S.filter === g ? ' on' : '') + '" data-act="filter" data-v="' + g + '">' + g + ' ' + got + '/' + list.length + '</button>';
   });
-  h += '<button class="fchip' + (S.filter === 'NEW' ? ' on' : '') + '" data-act="filter" data-v="NEW">미보유</button>';
-  h += '</div>';
+  h += '</div></div>';
 
   var list = base.slice();
   list.sort(function(a, b){ return a.no - b.no; });
   if (S.filter === 'NEW') list = list.filter(function(c){ return !S.owned[c.id]; });
+  else if (S.filter === 'OWNED') list = list.filter(function(c){ return !!S.owned[c.id]; });
   else if (S.filter === 'FRESH') list = list.filter(function(c){ return !!S.fresh[c.id]; });
   else if (S.filter !== 'ALL') list = list.filter(function(c){ return c.grade === S.filter; });
 
   if (!list.length){
-    h += '<div class="hint" style="padding:40px 0">조건에 맞는 카드가 없습니다.</div>';
+    var empty = '조건에 맞는 카드가 없습니다.';
+    var cta = '';
+    if (S.filter === 'OWNED' && !baseOwned){
+      empty = (seasonMode ? seasonLabelText(S.season) + '에서 아직 모은 카드가 없습니다.' : '아직 모은 카드가 없습니다.') +
+              '<br>팩을 열어 첫 카드를 모아 보세요.';
+      cta = '<div class="btnrow"><button class="btn ghost small" data-act="tab" data-v="home">팩 열러 가기</button></div>';
+    } else if (S.filter === 'FRESH'){
+      empty = '새로 확인할 카드가 없습니다.';
+    } else if (S.filter === 'NEW' && !baseMissing){
+      empty = '이 시즌 카드를 모두 모았습니다! 🏆';
+    }
+    h += '<div class="emptybox"><div class="etx">' + empty + '</div>' + cta + '</div>';
     return h;
   }
 
@@ -2542,10 +2584,11 @@ function screenCollection(){
        (S.season === 'ALL' ? '시즌 1 · 2 · 3 카드풀은 서로 겹치지 않습니다' : seasonLabelText(S.season)) + '</div>';
   return h;
 }
-function ringSVG(pct, color){
+function ringSVG(pct, color, size){
+  var sz = size || 74;
   var r = 31, c = 2 * Math.PI * r;
   var off = c * (1 - Math.max(0, Math.min(100, pct)) / 100);
-  return '<svg width="74" height="74" viewBox="0 0 74 74">' +
+  return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 74 74">' +
     '<circle cx="37" cy="37" r="31" fill="none" stroke="rgba(255,255,255,.09)" stroke-width="6"/>' +
     '<circle cx="37" cy="37" r="31" fill="none" stroke="' + color + '" stroke-width="6" stroke-linecap="round" ' +
     'stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '"/></svg>';
@@ -3280,7 +3323,7 @@ function helpSheetHTML(){
   h += '<div class="locksec"><h4>NEW · 중복</h4><p>처음 얻은 카드는 뽑기에서 <b>NEW!</b> 뱃지로 표시됩니다. 도감에 새 카드 표시가 붙고, <b>도감 탭에 들어가 썸네일을 보는 순간</b> 자동으로 확인 처리되어 표시가 사라집니다. 이미 가진 카드는 중복으로 바뀌며 얻는 블랙코인·별을 바로 보여 줍니다.</p></div>';
   h += '<div class="locksec"><h4>카드 연출</h4><p>등급마다 카드가 다르게 보입니다. N은 도트(픽셀아트), R은 깔끔한 2D 일러스트에 은빛 메탈 프레임, SR은 컬러 조명이 깔린 장면 일러스트와 홀로그램, SSR은 시네마틱 클로즈업에 금장 풀아트, SAR은 전용 일러스트에 무지개 홀로그램과 손가락 기울기 반응, STORY는 필름 프레임, SNS는 휴대폰 UI, SECRET은 기밀문서 프레임입니다.<br><br>카드를 누르거나 손가락·마우스를 움직이면 넓게 기울고, 일러스트·프레임·홀로그램이 서로 다른 깊이로 따라 움직입니다.</p></div>';
   h += '<div class="locksec"><h4>블랙코인 · 별</h4><p>중복 카드는 자동으로 블랙코인으로 바뀝니다. SR 이상 중복은 별도 함께 줍니다. 블랙코인은 팩 구입 · BLACK MARKET 개봉 · 별 환전에, 별은 미보유 카드 인화에 씁니다.</p></div>';
-  h += '<div class="locksec"><h4>도감 · 인물 기록</h4><p>도감 위쪽에서 <b>전체 / 시즌 1 / 시즌 2 / 시즌 3 / 확장 시크릿</b>을 골라 볼 수 있고, 시즌별 수집률이 같이 표시됩니다. 상점 인화 목록에서도 시즌을 골라 미보유 카드를 구분해 볼 수 있습니다. 인물마다 카드를 1·2·3·4장 모으면 프로필, 능력, 관계, 시크릿이 차례로 열립니다. 한 인물의 카드를 모두 모으면 별 15개를 받습니다.</p></div>';
+  h += '<div class="locksec"><h4>도감 · 인물 기록</h4><p>도감은 <b>시즌 1</b>처럼 시즌 단위로 먼저 보여 줍니다. 위쪽 <b>시즌 1 / 시즌 2 / 시즌 3 / 확장 시크릿</b> 타일을 누르면 그 시즌 카드만 보이고, 옆의 <b>전체 171</b>을 누르면 모든 시즌을 한 번에 볼 수 있습니다. 타일에는 시즌별 보유 수가 같이 표시됩니다. <b>보유만</b>을 누르면 지금 가진 카드만, <b>미보유</b>는 아직 못 모은 카드만 보입니다. 그 아래 <b>등급</b> 칩으로 N부터 SECRET까지 걸러 볼 수 있습니다. 상점 인화 목록에서도 시즌을 골라 미보유 카드를 구분해 볼 수 있습니다. 인물마다 카드를 1·2·3·4장 모으면 프로필, 능력, 관계, 시크릿이 차례로 열립니다. 한 인물의 카드를 모두 모으면 별 15개를 받습니다.</p></div>';
   h += '<div class="locksec"><h4>저장</h4><p>이 기기의 브라우저에 자동 저장됩니다. 브라우저 데이터를 지우면 기록도 사라집니다.</p></div>';
   h += '<div class="btnrow"><button class="btn ghost" data-act="close">닫기</button></div>';
   return h;
@@ -3381,7 +3424,7 @@ function onClick(e){
     S.filter = v; save(); sfx('tap'); render(); return;
   }
   if (act === 'season'){
-    S.season = v; S.filter = 'ALL'; save(); sfx('tap'); render(); return;
+    S.season = v; save(); sfx('tap'); render(); return;
   }
   if (act === 'shopseason'){
     S.shopSeason = v; save(); sfx('tap'); render(); return;
