@@ -1633,7 +1633,7 @@ PACKS.forEach(function(p){ PACK_BY_ID[p.id] = p; PACK_ORDER.push(p.id); });
 var SEASON_ORDER = ['s1','s2','s3','ex'];
 var SEASON_NAME = {s1:'시즌 1', s2:'시즌 2', s3:'시즌 3', ex:'확장 시크릿'};
 var SEASON_SUB = {s1:'GRIMZ ARCHIVE', s2:'ECLIPSE', s3:'CHRONICLE', ex:'BLACK MARKET'};
-var SEASON_COLOR = {s1:'#e2c54b', s2:'#a86eff', s3:'#5fe0d0', ex:'#ffd24a'};
+var SEASON_COLOR = {s1:'#e2c54b', s2:'#a86eff', s3:'#5fe0d0', ex:'#ff9d3c'};
 /* 팩 테마별 빛 색 (홈 후광 · 뜯기 화면 · 파티클) */
 var PACK_THEME = {
   gold:   {a:'#e2c54b', b:'#a874ff', spark:['#f7e79a','#ffffff','#ffcf6b','#c9a2ff']},
@@ -1775,6 +1775,8 @@ function packKey(p){ return p.id === 'archive' ? 'pack' : 'pack_' + p.id; }
 function pad3(n){ return (n < 10 ? '00' : n < 100 ? '0' : '') + n; }
 /* 카드 표시 번호: 시즌 1은 'No.001', 시즌 2·3은 'S2-001' 처럼 보여 줍니다. */
 function cardCode(c){ return c.code || ('No.' + pad3(c.no)); }
+/* 카드 번호의 숫자 부분 (STORY 필름 라벨용): No.055 → 055, S3-041 → 041 */
+function codeDigits(c){ var m = cardCode(c).match(/(\d+)$/); return m ? m[1] : pad3(c.no); }
 function hash(s){
   var h = 0;
   for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 100003;
@@ -2219,7 +2221,7 @@ function cardHTML(card, opt){
   h += '</div>';
   h += '<div class="frame"></div>';
   if (card.grade === 'SECRET') h += '<div class="redact"></div><div class="seal">CLASSIFIED</div>';
-  if (card.grade === 'STORY') h += '<div class="filmlab">SCENE ' + card.no + '</div>';
+  if (card.grade === 'STORY') h += '<div class="filmlab">SCENE ' + codeDigits(card) + '</div>';
   h += '<div class="top"><span class="no">' + cardCode(card) + '</span>' +
        '<span class="grade">' + card.grade + '</span></div>';
   h += '<div class="info">';
@@ -2497,8 +2499,7 @@ function screenCollection(){
   h += '<div class="filters">';
   h += '<button class="fchip' + (S.season === 'ALL' ? ' on' : '') + '" data-act="season" data-v="ALL">전체 시즌</button>';
   SEASON_ORDER.forEach(function(s){
-    var nm = s === 'ex' ? '확장' : SEASON_NAME[s];
-    h += '<button class="fchip' + (S.season === s ? ' on' : '') + '" data-act="season" data-v="' + s + '">' + nm + '</button>';
+    h += '<button class="fchip' + (S.season === s ? ' on' : '') + '" data-act="season" data-v="' + s + '">' + SEASON_NAME[s] + '</button>';
   });
   var freshN = freshCount();
   if (freshN) h += '<button class="fchip hot' + (S.filter === 'FRESH' ? ' on' : '') + '" data-act="filter" data-v="FRESH">새 카드 ' + freshN + '</button>';
