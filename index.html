@@ -739,6 +739,7 @@ img{-webkit-user-drag:none;user-select:none}
 .card.mini{border-radius:9px}
 .card.mini .frame{border-radius:9px}
 .card.mini .top{padding:5px 5px;font-size:8px;letter-spacing:.02em}
+.card.mini .top .no{white-space:nowrap;font-size:7px;letter-spacing:0}
 .card.mini .top .grade{padding:1px 4px;border-radius:3px;font-size:7.5px}
 .card.mini .info{padding:5px 5px 6px}
 .card.mini .nm{font-size:9.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1631,7 +1632,7 @@ PACKS.forEach(function(p){ PACK_BY_ID[p.id] = p; PACK_ORDER.push(p.id); });
 /* 시즌 정의 — 도감 필터 · 상점 인화 · 인물 기록에서 함께 씁니다. */
 var SEASON_ORDER = ['s1','s2','s3','ex'];
 var SEASON_NAME = {s1:'시즌 1', s2:'시즌 2', s3:'시즌 3', ex:'확장 시크릿'};
-var SEASON_SUB = {s1:'GRIMZ ARCHIVE', s2:'ECLIPSE', s3:'CHRONICLE', ex:'BLACK MARKET OVERDRIVE'};
+var SEASON_SUB = {s1:'GRIMZ ARCHIVE', s2:'ECLIPSE', s3:'CHRONICLE', ex:'BLACK MARKET'};
 var SEASON_COLOR = {s1:'#e2c54b', s2:'#a86eff', s3:'#5fe0d0', ex:'#ffd24a'};
 /* 팩 테마별 빛 색 (홈 후광 · 뜯기 화면 · 파티클) */
 var PACK_THEME = {
@@ -2462,9 +2463,12 @@ function seasonLabelText(s){ return SEASON_NAME[s] + ' · ' + SEASON_SUB[s]; }
 function inSeasonCards(s){ return s === 'ALL' ? CARDS : (SEASON_POOL[s] || []); }
 function screenCollection(){
   var owned = ownedCount();
-  var pct = Math.round(owned / TOTAL * 100);
+  var seasonMode = S.season !== 'ALL';
+  var shownOwned = seasonMode ? ownedInSeason(S.season) : owned;
+  var shownTotal = seasonMode ? (SEASON_POOL[S.season] || []).length : TOTAL;
+  var pct = shownTotal ? Math.round(shownOwned / shownTotal * 100) : 0;
   var h = '';
-  h += '<div class="sect-head" style="margin-top:6px"><h2>카드 도감</h2><span class="more">' + owned + ' / ' + TOTAL + '</span></div>';
+  h += '<div class="sect-head" style="margin-top:6px"><h2>카드 도감</h2><span class="more">' + shownOwned + ' / ' + shownTotal + '</span></div>';
   h += '<div class="collhead">' +
     '<div class="ring">' + ringSVG(pct, '#e2c54b') + '<div class="ct"><div><b>' + pct + '%</b><span>완성</span></div></div></div>' +
     '<div class="collmeta"><h2>' + (S.season === 'ALL' ? 'GRIMZ ARCHIVE' : seasonLabelText(S.season)) + '</h2>' +
