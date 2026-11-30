@@ -1711,7 +1711,7 @@ function fresh(){
     v: 2, tab: 'home', owned: {}, coins: 300, stars: 0, packs: 3,
     lastCharge: Date.now(), opened: 0, draws: 0, claimed: {},
     fresh: {}, muted: false, seenIntro: false,
-    filter: 'ALL', season: 's1', shopSeason: 'ALL', pack: 'archive'
+    filter: 'ALL', season: 's1', shopSeason: 'ALL', pack: 'archive', collUi: 2
   };
 }
 /* 예전 세이브("No.001" · "001" · "S1-001" 같은 키)도 시즌 1 카드로 이어 줍니다. */
@@ -1741,6 +1741,9 @@ function load(){
     if (raw) s = JSON.parse(raw);
   }catch(e){ storageOK = false; }
   if (!s || typeof s !== 'object') s = fresh();
+  /* collUi 가 없는 저장은 도감 개편 이전 것 — 예전엔 '전체 시즌'만 있어 선택이 아니었으므로
+     딱 한 번 시즌 1 보기로 기다듬어 줍니다(카드·재화·새 카드 표시는 그대로). */
+  var beforeCollectionUi = !s.collUi;
   var d = fresh();
   for (var k in d){ if (!(k in s)) s[k] = d[k]; }
   if (!s.owned || typeof s.owned !== 'object') s.owned = {};
@@ -1754,6 +1757,8 @@ function load(){
   if (SEASON_ORDER.indexOf(s.season) < 0) s.season = 'ALL';
   if (s.shopSeason !== 'ALL' && SEASON_ORDER.indexOf(s.shopSeason) < 0) s.shopSeason = 'ALL';
   s = migrateSave(s);
+  if (beforeCollectionUi) s.season = 's1';
+  s.collUi = 2;
   s.v = 2;
   return s;
 }
