@@ -2476,7 +2476,7 @@ function cardHTML(card, opt){
   var color = (ch && ch.color) ? ch.color : '#8a7ab8';
   var cls = 'card ig ' + igFrameOf(g) + (reel ? ' t-reel' : '') + ' g-' + g +
             (mini ? ' mini' : '') + (locked ? ' locked' : '');
-  var h = '<div class="' + cls + '" style="--cc:' + color + '"' + (opt.tilt ? ' data-tilt="1"' : '') + '>';
+  var h = '<div class="' + cls + '" data-code="' + esc(cardCode(card)) + '" data-grade="' + g + '" style="--cc:' + color + '"' + (opt.tilt ? ' data-tilt="1"' : '') + '>';
   h += '<div class="ig">';
   if (locked){
     var nm = ch ? '??????' : '??????';
